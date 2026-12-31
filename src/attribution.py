@@ -109,6 +109,15 @@ class AttributionModeler:
                 attribution_weights[touchpoints[0]] = (
                     attribution_weights.get(touchpoints[0], 0) + 1.0
                 )
+            elif n_touchpoints == 2:
+                # No middle touchpoints: share the remaining credit between both ends.
+                extra = (1 - first_weight - last_weight) / 2
+                attribution_weights[touchpoints[0]] = (
+                    attribution_weights.get(touchpoints[0], 0) + first_weight + extra
+                )
+                attribution_weights[touchpoints[1]] = (
+                    attribution_weights.get(touchpoints[1], 0) + last_weight + extra
+                )
             else:
                 attribution_weights[touchpoints[0]] = (
                     attribution_weights.get(touchpoints[0], 0) + first_weight
