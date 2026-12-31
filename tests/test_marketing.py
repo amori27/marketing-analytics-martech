@@ -41,7 +41,8 @@ def test_difference_ci_uses_confidence_level(ab_samples):
 
 
 @pytest.mark.parametrize(
-    ("d", "label"), [(0.1, "negligible"), (0.3, "small"), (-0.6, "medium"), (1.2, "large")]
+    ("d", "label"),
+    [(0.1, "negligible"), (0.3, "small"), (-0.6, "medium"), (1.2, "large")],
 )
 def test_effect_size_interpretation(d, label):
     assert ABTestAnalyzer()._interpret_effect_size(d) == label
@@ -79,7 +80,9 @@ def test_linear_attribution_splits_credit(journeys):
 
 
 def test_position_based_attribution(journeys):
-    weights = AttributionModeler().position_based_attribution(journeys, "channel", "converted")
+    weights = AttributionModeler().position_based_attribution(
+        journeys, "channel", "converted"
+    )
     assert weights.sum() == pytest.approx(2.0)
     assert weights["email"] == pytest.approx(0.4)
     assert weights["social"] == pytest.approx(0.2 + 0.5)
@@ -87,7 +90,9 @@ def test_position_based_attribution(journeys):
 
 
 def test_calculate_roi():
-    roi = AttributionModeler().calculate_roi({"email": 100.0, "ads": 0.0}, {"email": 5}, 50.0)
+    roi = AttributionModeler().calculate_roi(
+        {"email": 100.0, "ads": 0.0}, {"email": 5}, 50.0
+    )
     email = roi.set_index("channel").loc["email"]
     assert email["revenue"] == 250.0
     assert email["roi"] == pytest.approx(1.5)
@@ -103,7 +108,9 @@ def test_markov_removal_effects(journeys):
 @pytest.fixture
 def transactions():
     rng = np.random.default_rng(0)
-    dates = pd.Timestamp("2024-01-01") + pd.to_timedelta(rng.integers(0, 180, 300), unit="D")
+    dates = pd.Timestamp("2024-01-01") + pd.to_timedelta(
+        rng.integers(0, 180, 300), unit="D"
+    )
     return pd.DataFrame(
         {
             "customer": rng.integers(0, 40, 300),
@@ -134,10 +141,22 @@ def test_rfm_and_segmentation(transactions):
 @pytest.mark.parametrize(
     ("data", "strategy"),
     [
-        ({"Recency": 5, "Frequency": 20, "Monetary": 5000}, "VIP treatment, exclusive offers"),
-        ({"Recency": 5, "Frequency": 20, "Monetary": 100}, "Loyalty rewards, upselling"),
-        ({"Recency": 90, "Frequency": 1, "Monetary": 100}, "Win-back campaigns, re-engagement"),
-        ({"Recency": 5, "Frequency": 1, "Monetary": 100}, "Nurture with educational content"),
+        (
+            {"Recency": 5, "Frequency": 20, "Monetary": 5000},
+            "VIP treatment, exclusive offers",
+        ),
+        (
+            {"Recency": 5, "Frequency": 20, "Monetary": 100},
+            "Loyalty rewards, upselling",
+        ),
+        (
+            {"Recency": 90, "Frequency": 1, "Monetary": 100},
+            "Win-back campaigns, re-engagement",
+        ),
+        (
+            {"Recency": 5, "Frequency": 1, "Monetary": 100},
+            "Nurture with educational content",
+        ),
     ],
 )
 def test_customer_persona(data, strategy):
