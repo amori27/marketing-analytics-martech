@@ -180,7 +180,8 @@ class ABTestAnalyzer:
             np.var(control, ddof=1) / len(control)
             + np.var(treatment, ddof=1) / len(treatment)
         )
-        diff_ci = (diff_mean - 1.96 * diff_se, diff_mean + 1.96 * diff_se)
+        z = stats.norm.ppf(1 - self.alpha / 2)
+        diff_ci = (diff_mean - z * diff_se, diff_mean + z * diff_se)
 
         return {
             "control_ci": (float(control_ci[0]), float(control_ci[1])),
